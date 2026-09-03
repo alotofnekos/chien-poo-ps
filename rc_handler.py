@@ -194,6 +194,13 @@ async def listen_for_messages(ws):
                                 await ws.send(f'{current_room}|/addhtmlbox <img src="{cat}" height="0" width="0" style="max-height: 350px; height: auto; width: auto;">')
                             else:
                                 await ws.send(f"{current_room}|Meow, couldn't find a cat right meow ;w;")
+                        elif msg_text.lower().startswith("meow show car"):
+                            cat = await get_random_cat_url()
+                            print(f"Fetched cat URL: {cat}")
+                            if cat:
+                                await ws.send(f'{current_room}|/addhtmlbox <img src="{cat}" height="0" width="0" style="max-height: 350px; height: auto; width: auto;">')
+                            else:
+                                await ws.send(f"{current_room}|Meow, couldn't find a cat right meow ;w;")                        
                         elif msg_text.lower().startswith("meow say"):
                             say_message = msg_text[len("meow say"):].strip()
                             if say_message:
@@ -251,7 +258,7 @@ async def listen_for_messages(ws):
                                 emotion_bank = [
                                     ":3", ":3c", ":<", ":c", ";w;", "'w'", "awa", "uwu",
                                     "owo", "TwT", ">:(", ">:3", ">:3c", ">:c", "Mrrp", 
-                                    "Meoo", "^w^", "Mrao"
+                                    "Meoo", "^w^", "Mrao", " =^._.^=", "=^.^=", "X3"
                                 ]
                                 emotion = random.choice(emotion_bank)
                                 await ws.send(f"{current_room}|Meow {emotion}")
@@ -260,7 +267,7 @@ async def listen_for_messages(ws):
                             emotion_bank = [
                                 ":3", ":3c", ":<", ":c", ";w;", "'w'", "awa", "uwu",
                                 "owo", "TwT", ">:(", ">:3", ">:3c", ">:c", "Mrrp", 
-                                "Meoo", "^w^", "Mrao"
+                                "Meoo", "^w^", "Mrao", " =^._.^=", "=^.^=", "X3"
                             ]
                             emotion = random.choice(emotion_bank)
                             await ws.send(f"{current_room}|Meow {emotion}")
