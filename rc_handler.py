@@ -17,6 +17,7 @@ import datetime
 from pm_handler import get_random_cat_url, room_schedule_editor
 from set_handler import parse_command_and_get_sets
 from parse_tour import process_tournament_end
+from meow_pet import is_praise, record_pet, get_top_pets, to_id
 load_dotenv()
 
 
@@ -93,6 +94,25 @@ async def listen_for_messages(ws):
                     if "meow" in msg_text.lower() and prefix in ('+','%', '@', '#', '~'):
                         record_meow(current_room, user, msg_text);
                         print(f"Received from {user} in {current_room}: {msg_text}")
+                        lowered = msg_text.lower()
+                        is_bot_itself = to_id(user) == to_id(USERNAME)
+                        is_command = lowered.startswith(
+                            ("meow say", "meow show", "meow add", "meow remove", "meow start", "meow edit")
+                        )
+
+                        if not is_bot_itself and not is_command:
+                            if lowered.startswith("meow top pets"):
+                                top = await asyncio.to_thread(get_top_pets)
+                                lines_ = ", ".join(f"{r['username']} ({r['pets']})" for r in top)
+                                await ws.send(f"{current_room}|Meow's most loving humans: {lines_} :3c")
+                                continue
+
+                            if is_praise(msg_text):
+                                count = await asyncio.to_thread(record_pet, user)
+                            #    if count:
+                            #        await ws.send(f"{current_room}|Purrr~ :3c that's {count} pets from {user.lstrip('+%@*#~& ')}!")
+                            #    continue
+
                         if msg_text.lower().startswith("meow official"):
                             if CURRENT_TOUR_EXISTS.get(current_room, False):
                                 await ws.send(f"{current_room}|Tracking official tour in {current_room}, Nya >:3")
