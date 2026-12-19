@@ -61,9 +61,10 @@ KNOWN_TYPES = {
 
 
 def get_sprite_url(mon: str, gen: int) -> str:
-    """Return smogon dex sprite URL for a given mon and gen."""
-    folder, ext = SPRITE_FOLDER.get(gen, ("xy", "gif"))
-    return f"https://www.smogon.com/dex/media/sprites/{folder}/{mon}.{ext}"
+    """Return PS sprite URL for a given mon and gen."""
+    #folder, ext = SPRITE_FOLDER.get(gen, ("xy", "gif"))
+    name = re.sub(r"-(?!mega)", "", mon.lower())
+    return f"https://play.pokemonshowdown.com/sprites/gen5/{name}.png"
 
 
 def normalize_format(raw: str, default_tier: str = "monotype") -> str:
