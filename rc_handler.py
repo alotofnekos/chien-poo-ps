@@ -97,22 +97,13 @@ async def listen_for_messages(ws):
                         lowered = msg_text.lower()
                         is_bot_itself = to_id(user) == to_id(USERNAME)
                         is_command = lowered.startswith(
-                            ("meow say", "meow show", "meow add", "meow remove", "meow start", "meow edit")
+                            ("meow say", "meow show", "meow add", "meow remove", "meow start", "meow edit", 'meow who')
                         )
-
-                        if not is_bot_itself and not is_command:
-                            if lowered.startswith("meow top pets"):
+                        if msg_text.lower().startswith("meow top pets"):
                                 top = await asyncio.to_thread(get_top_pets)
                                 lines_ = ", ".join(f"{r['username']} ({r['pets']})" for r in top)
                                 await ws.send(f"{current_room}|Meow's most loving humans: {lines_} :3c")
                                 continue
-
-                            if is_praise(msg_text):
-                                count = await asyncio.to_thread(record_pet, user)
-                            #    if count:
-                            #        await ws.send(f"{current_room}|Purrr~ :3c that's {count} pets from {user.lstrip('+%@*#~& ')}!")
-                            #    continue
-
                         if msg_text.lower().startswith("meow official"):
                             if CURRENT_TOUR_EXISTS.get(current_room, False):
                                 await ws.send(f"{current_room}|Tracking official tour in {current_room}, Nya >:3")
@@ -274,6 +265,7 @@ async def listen_for_messages(ws):
                                 except Exception as e:
                                     await ws.send(f"{current_room}| Error adding points: {e} ;w;")
                             elif re.search(r"\bmeow\b", msg_text, re.IGNORECASE):
+                                await track_pet(current_room, user, msg_text)
                                 # Generic meow response if no specific command matched
                                 emotion_bank = [
                                     ":3", ":3c", ":<", ":c", ";w;", "'w'", "awa", "uwu",
@@ -283,6 +275,7 @@ async def listen_for_messages(ws):
                                 emotion = random.choice(emotion_bank)
                                 await ws.send(f"{current_room}|Meow {emotion}")
                         elif re.search(r"\bmeow\b", msg_text, re.IGNORECASE):
+                            await track_pet(current_room, user, msg_text)
                             # Generic meow response for voice users if no specific command matched
                             emotion_bank = [
                                 ":3", ":3c", ":<", ":c", ";w;", "'w'", "awa", "uwu",
@@ -297,6 +290,12 @@ async def listen_for_messages(ws):
         except Exception as e:
             print(f"Error in message listener: {e}")
             raise
+
+async def track_pet(room, user, text):
+    """Tally praise toward Meow"""
+    if to_id(user) == to_id(USERNAME) or not is_praise(text):
+        return
+    await asyncio.to_thread(record_pet, user)
 
 async def meow_diagnostic(current_room, ws):
     results = []
