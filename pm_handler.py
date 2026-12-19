@@ -12,6 +12,9 @@ import asyncio
 SUPABASE_BUCKET = "cat-images"
 AUTH_RANKS = {"@", "#", "~"} 
 BASE_URL = "https://chien-poo-ps.onrender.com"
+BADWORDS = ['cnm', 'nmsl', 'sb', 'sao', 'smd', 'sbh', 'sbl', 'sbd', 'sbm', 'sbj', 'sbp', 'sbz', 'sbq', 'niga', 'niger']
+profanity.load_censor_words()
+profanity.add_censor_words(BADWORDS)
 
 async def room_schedule_editor(room: str, sender: str, rank: str, ws):
     """
@@ -105,17 +108,21 @@ async def get_random_cat_url():
     return "No cat found :("
 
 async def determine_if_message_is_not_ok(text):
-    # Check if the message is profane
     text = text.lower()
-    chinese_badwords = ['cnm', 'nmsl', 'sb', 'sao', 'smd', 'sbh', 'sbl', 'sbd', 'sbm', 'sbj', 'sbp', 'sbz', 'sbq','niga','niger']
+
+    # 1. raw text
     is_profane = profanity.contains_profanity(text)
+
+    # 2. stretched letters: "fuuuuck" -> "fuck" (only runs of 3+)
     if not is_profane:
-        normalized = re.sub(r'(.)\1{2,}', r'\1\1', text)
-        profanity.add_censor_words(chinese_badwords)
-        is_profane = profanity.contains_profanity(normalized)
+        stretched = re.sub(r'(.)\1{2,}', r'\1', text)
+        is_profane = profanity.contains_profanity(stretched)
+
+    # 3. stretched letters, keeping doubles: "fuuuuck" -> "fuuck"
     if not is_profane:
-        normalized_1 = re.sub(r'(.)\1+', r'\1', text)
-        is_profane = profanity.contains_profanity(normalized_1)
+        stretched_keep_double = re.sub(r'(.)\1{2,}', r'\1\1', text)
+        is_profane = profanity.contains_profanity(stretched_keep_double)
+
     print(f"Checked message: '{text}' | Profane: {is_profane}")
     return is_profane
 
@@ -243,7 +250,7 @@ async def handle_pmmessages(ws, USERNAME, msg):
                     print(f"Sent auto PM response: {pm_response}")
 async def main():
     print(await get_random_cat_url())
-    print(await get_random_cat_saying("Its flutter manes fault meow"))
+    print(await get_random_cat_saying("good meow"))
 
 if __name__ == "__main__":
     import asyncio
