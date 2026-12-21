@@ -8,7 +8,7 @@ _last_pet = {}
 PRAISE_PATTERNS = [
     r"\b(pet|pets|petting|pat|pats|patting|headpat|headpats|boop|boops|scritch|scritches)\b",
     r"\b(good|smart|cute|sweet|great|best|cutest|sweetest|greatest|awesome|amazing)\b",
-    r"\b(gmeow|meowdy|gj|)\b",
+    r"\b(gmeow|meowdy|gj)\b",
     r"\bi\s*(love|luv)\b",
     r"\bthank(s| you)\b|\bty\b",
 ]
