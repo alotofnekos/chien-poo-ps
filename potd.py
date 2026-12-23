@@ -22,7 +22,6 @@ def get_random_pokemon(room: str):
     resp = supabase.rpc('get_random_monotype_pokemon', {'room_name': room}).execute()
     return resp.data[0] if resp.data else None
 
-# ---------- Helpers ----------
 def slugify_name(name: str) -> str:
     """Make a slug for Smogon URL/sprite."""
     return (
@@ -33,6 +32,21 @@ def slugify_name(name: str) -> str:
             .replace(".", "")
             .replace(":", "")
     )
+
+# Species whose own name has a space or hyphen (not a forme separator)
+MULTIWORD_SPECIES = re.compile(
+    r"^(tapu-[a-z]+|iron-[a-z]+|mr-[a-z]+|mime-jr|type-null|ho-oh|porygon-z|"
+    r"jangmo-o|hakamo-o|kommo-o|wo-chien|chien-pao|ting-lu|chi-yu|"
+    r"great-tusk|scream-tail|brute-bonnet|flutter-mane|slither-wing|"
+    r"sandy-shocks|roaring-moon|walking-wake|gouging-fire|raging-bolt)(?=-|$)"
+)
+
+def sprite_id(name: str) -> str:
+    """Showdown sprite filename: basespecies or basespecies-forme."""
+    slug = slugify_name(name)
+    slug = MULTIWORD_SPECIES.sub(lambda m: m.group(1).replace("-", ""), slug)
+    base, sep, forme = slug.partition("-")
+    return base + sep + forme.replace("-", "")
 
 def first_sentence(text: str) -> str:
     """Extract the first sentence from plain text."""
@@ -190,7 +204,7 @@ async def build_potw(Pokemon: str, Type1: str | None, Type2: str | None, type_co
     <td style="width: 1rem;"></td>
     <td valign="middle" style="padding: 1.5rem; border-radius: 100rem; border: .125rem solid #000000;">
       <a href="{href}" target="_blank" style="text-decoration: none;">
-         <img src="https://play.pokemonshowdown.com/sprites/gen5/{slug.replace('-','')}.png" alt="{Pokemon}" width="90" height="90" style="object-fit: contain;">
+         <img src="https://play.pokemonshowdown.com/sprites/gen5/{sprite_id(Pokemon)}.png" alt="{Pokemon}" width="90" height="90" style="object-fit: contain;">
       </a>
     </td>
   </tr>
